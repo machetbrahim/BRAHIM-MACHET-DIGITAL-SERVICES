@@ -1,0 +1,409 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated user account with role binding and profile metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "emailVerified": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["FOUNDER", "ADMIN", "TEAM_MEMBER", "AI_AGENT", "CLIENT"] },
+        "displayName": { "type": "string", "maxLength": 160 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "fr", "ar"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailVerified", "role", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Client PII and verified contact details strictly isolated to owner and admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "emailVerified": { "type": "boolean" },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "fr", "ar"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "firstName", "lastName", "country", "email", "emailVerified", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "AdminAllowlist": {
+      "title": "AdminAllowlist",
+      "description": "Founder-managed allowlist of authorized administrator accounts.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["ADMIN", "TEAM_MEMBER"] },
+        "permissions": { "type": "array", "description": "Explicitly granted permission scopes (max 15)." },
+        "active": { "type": "boolean" },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "active", "addedBy", "createdAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Editable agency service catalog item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderIndex": { "type": "number" },
+        "category": { "type": "string", "maxLength": 80 },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "nameFr": { "type": "string", "maxLength": 160 },
+        "nameAr": { "type": "string", "maxLength": 160 },
+        "descriptionEn": { "type": "string", "maxLength": 1200 },
+        "descriptionFr": { "type": "string", "maxLength": 1200 },
+        "descriptionAr": { "type": "string", "maxLength": 1200 },
+        "pricingType": { "type": "string", "enum": ["FIXED", "STARTING_AT", "QUOTATION_ONLY"] },
+        "price": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "requiredInfo": { "type": "string", "maxLength": 800 },
+        "optionalInfo": { "type": "string", "maxLength": 600 },
+        "supportedFormats": { "type": "string", "maxLength": 240 },
+        "estimatedDeliveryDays": { "type": "string", "maxLength": 80 },
+        "specialInstructions": { "type": "string", "maxLength": 800 },
+        "available": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "nameEn", "pricingType", "currency", "available", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Core client order record tracking lifecycle, payment state, AI analysis, and delivery.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 5, "maxLength": 40, "pattern": "^BM-[0-9]{4}-[0-9]{4,}$" },
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "maxLength": 200 },
+        "clientEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "clientEmailVerified": { "type": "boolean" },
+        "serviceId": { "type": "string", "maxLength": 128 },
+        "serviceName": { "type": "string", "maxLength": 180 },
+        "serviceCategory": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 5000 },
+        "desiredOutputFormat": { "type": "string", "maxLength": 160 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "fr", "ar"] },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "optionalBudget": { "type": "string", "maxLength": 80 },
+        "additionalInstructions": { "type": "string", "maxLength": 2000 },
+        "paymentMethod": { "type": "string", "enum": ["CCP", "PAYPAL", "UNDECIDED"] },
+        "status": {
+          "type": "string",
+          "enum": [
+            "NEW_REQUEST", "UNDER_REVIEW", "WAITING_FOR_INFORMATION",
+            "QUOTATION_PREPARATION", "QUOTATION_SENT", "CLIENT_ACCEPTED_QUOTATION",
+            "AWAITING_PAYMENT", "PAYMENT_SUBMITTED", "PAYMENT_VERIFICATION",
+            "PAYMENT_CONFIRMED", "IN_PRODUCTION", "QUALITY_REVIEW",
+            "CORRECTION_REQUIRED", "PREVIEW_READY", "PREVIEW_SENT",
+            "AWAITING_FINAL_PAYMENT", "READY_FOR_DELIVERY", "DELIVERY_IN_PROGRESS",
+            "DELIVERED", "DELIVERY_FAILED", "REFUSED", "BLOCKED", "CANCELLED"
+          ]
+        },
+        "paymentStatus": { "type": "string", "enum": ["UNPAID", "AWAITING_RECEIPT", "PENDING_VERIFICATION", "CONFIRMED", "REJECTED", "PARTIAL"] },
+        "priority": { "type": "string", "enum": ["LOW", "NORMAL", "HIGH", "URGENT"] },
+        "assignedLabel": { "type": "string", "maxLength": 160 },
+        "quotedAmount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "dayKey": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "clientId", "clientName", "clientEmail", "clientEmailVerified", "serviceId", "serviceName", "description", "preferredLanguage", "paymentMethod", "status", "paymentStatus", "priority", "dayKey", "createdAt", "updatedAt"]
+    },
+    "Quotation": {
+      "title": "Quotation",
+      "description": "Founder-approved commercial quotation linked to an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "scope": { "type": "string", "maxLength": 3000 },
+        "deliverables": { "type": "string", "maxLength": 2000 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "estimatedDeliveryDate": { "type": "string", "maxLength": 40 },
+        "paymentTerms": { "type": "string", "maxLength": 600 },
+        "expirationDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["DRAFT", "PENDING_FOUNDER_APPROVAL", "SENT", "ACCEPTED", "DECLINED"] },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "clientId", "scope", "deliverables", "amount", "currency", "paymentTerms", "status", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Verified or pending payment record bound to an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "method": { "type": "string", "enum": ["CCP", "PAYPAL"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "referenceNumber": { "type": "string", "maxLength": 160 },
+        "paymentDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["SUBMITTED", "VERIFICATION_REQUIRED", "CONFIRMED", "REJECTED"] },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "verifiedAt": { "type": "string", "maxLength": 60 },
+        "rejectionReason": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "clientId", "method", "amount", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "PaymentReceipt": {
+      "title": "PaymentReceipt",
+      "description": "CCP or PayPal receipt metadata uploaded by the client for manual human verification.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "paymentId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "referenceNumber": { "type": "string", "maxLength": 160 },
+        "amountPaid": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "paymentDate": { "type": "string", "maxLength": 40 },
+        "fileName": { "type": "string", "maxLength": 240 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "fileSize": { "type": "number" },
+        "storageRef": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["PENDING_VERIFICATION", "CONFIRMED", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "paymentId", "clientId", "referenceNumber", "amountPaid", "paymentDate", "fileName", "status", "createdAt"]
+    },
+    "ProductionTask": {
+      "title": "ProductionTask",
+      "description": "Internal production task assigned to an AI agent or human team member.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "assigneeType": { "type": "string", "enum": ["AI_AGENT", "TEAM_MEMBER"] },
+        "assigneeId": { "type": "string", "maxLength": 128 },
+        "assigneeLabel": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["ASSIGNED", "ACCEPTED", "IN_PROGRESS", "WAITING_FOR_REVIEW", "CORRECTION_REQUIRED", "COMPLETED", "BLOCKED"] },
+        "deliverableRef": { "type": "string", "maxLength": 500 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "errorNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "title", "assigneeType", "assigneeId", "status", "createdAt", "updatedAt"]
+    },
+    "AgentExecution": {
+      "title": "AgentExecution",
+      "description": "Audit log of Gemini AI agent invocations and real outcomes.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "agentKey": { "type": "string", "maxLength": 80 },
+        "taskId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["RUNNING", "COMPLETED", "FAILED", "BLOCKED"] },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "error": { "type": "string", "maxLength": 1500 },
+        "attempt": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "agentKey", "status", "attempt", "createdAt"]
+    },
+    "TeamAssignment": {
+      "title": "TeamAssignment",
+      "description": "Private mapping of authorized human team members to assigned tasks.",
+      "type": "object",
+      "properties": {
+        "memberEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "memberName": { "type": "string", "maxLength": 160 },
+        "specialty": { "type": "string", "maxLength": 160 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberEmail", "memberName", "specialty", "active", "createdAt"]
+    },
+    "Deliverable": {
+      "title": "Deliverable",
+      "description": "Approved final deliverable file reference stored privately per order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "fileName": { "type": "string", "maxLength": 240 },
+        "displayName": { "type": "string", "maxLength": 240 },
+        "format": { "type": "string", "maxLength": 40 },
+        "storageRef": { "type": "string", "maxLength": 500 },
+        "downloadUrl": { "type": "string", "maxLength": 1000 },
+        "fileSize": { "type": "number" },
+        "approvedByFounder": { "type": "boolean" },
+        "releasedToClient": { "type": "boolean" },
+        "releasedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "clientId", "fileName", "format", "approvedByFounder", "releasedToClient", "createdAt"]
+    },
+    "Preview": {
+      "title": "Preview",
+      "description": "Watermarked client preview (maximum two images per order).",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "caption": { "type": "string", "maxLength": 240 },
+        "watermarkText": { "type": "string", "maxLength": 120 },
+        "previewUrl": { "type": "string", "maxLength": 500 },
+        "approvedByFounder": { "type": "boolean" },
+        "sentToClient": { "type": "boolean" },
+        "slot": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "clientId", "watermarkText", "approvedByFounder", "sentToClient", "slot", "createdAt"]
+    },
+    "Delivery": {
+      "title": "Delivery",
+      "description": "Idempotent record of actual final file delivery attempts and provider responses.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "clientId": { "type": "string", "maxLength": 128 },
+        "recipientEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "method": { "type": "string", "enum": ["EMAIL", "EXPIRING_LINK", "ZIP_DOWNLOAD"] },
+        "status": { "type": "string", "enum": ["PENDING", "DELIVERED", "FAILED", "UNCONFIGURED"] },
+        "providerResponse": { "type": "string", "maxLength": 1000 },
+        "idempotencyKey": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "clientId", "recipientEmail", "method", "status", "idempotencyKey", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app real-time notification strictly scoped to recipient UID.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "severity": { "type": "string", "enum": ["INFO", "WARNING", "URGENT", "SUCCESS"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "title", "message", "severity", "read", "createdAt"]
+    },
+    "EmailLog": {
+      "title": "EmailLog",
+      "description": "Honest log of outgoing email attempts and actual provider status.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "template": { "type": "string", "maxLength": 80 },
+        "recipient": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["SENT", "FAILED", "UNCONFIGURED"] },
+        "detail": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["template", "recipient", "status", "createdAt"]
+    },
+    "BusinessExpense": {
+      "title": "BusinessExpense",
+      "description": "Recorded production costs, transaction fees, team expenses, and refunds for real net profit math.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["PRODUCTION_COST", "TRANSACTION_FEE", "TEAM_EXPENSE", "REFUND", "SOFTWARE"] },
+        "description": { "type": "string", "maxLength": 300 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "incurredDate": { "type": "string", "maxLength": 40 },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "description", "amount", "currency", "incurredDate", "recordedBy", "createdAt"]
+    },
+    "AnalyticsSnapshot": {
+      "title": "AnalyticsSnapshot",
+      "description": "Stored daily/weekly/monthly snapshots computed from actual orders and verified payments.",
+      "type": "object",
+      "properties": {
+        "period": { "type": "string", "maxLength": 40 },
+        "totalOrders": { "type": "number" },
+        "confirmedRevenue": { "type": "number" },
+        "totalExpenses": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["period", "totalOrders", "confirmedRevenue", "totalExpenses", "currency", "createdAt"]
+    },
+    "SystemSetting": {
+      "title": "SystemSetting",
+      "description": "Founder-configured agency preferences, CCP instructions, watermark, and agent switches.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "maxLength": 80 },
+        "businessName": { "type": "string", "maxLength": 160 },
+        "supportEmail": { "type": "string", "maxLength": 200 },
+        "defaultLanguage": { "type": "string", "enum": ["en", "fr", "ar"] },
+        "timezone": { "type": "string", "maxLength": 80 },
+        "previewWatermark": { "type": "string", "maxLength": 120 },
+        "ccpEnabled": { "type": "boolean" },
+        "ccpInstructions": { "type": "string", "maxLength": 2000 },
+        "paypalEnabled": { "type": "boolean" },
+        "paypalAccountLabel": { "type": "string", "maxLength": 200 },
+        "maxUploadMb": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable log of privileged administrative and workflow transitions.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 120 },
+        "entityType": { "type": "string", "maxLength": 80 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "detail": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "action", "entityType", "entityId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/User" }, "description": "User accounts and roles." },
+    "/clients/{clientId}": { "schema": { "$ref": "#/entities/Client" }, "description": "Isolated client contact profiles (PII)." },
+    "/admin_allowlist/{entryId}": { "schema": { "$ref": "#/entities/AdminAllowlist" }, "description": "Founder-managed admin allowlist." },
+    "/services/{serviceId}": { "schema": { "$ref": "#/entities/Service" }, "description": "Publicly readable agency service catalog." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Client and agency orders." },
+    "/quotations/{quotationId}": { "schema": { "$ref": "#/entities/Quotation" }, "description": "Quotations linked to orders." },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/Payment" }, "description": "Payment records." },
+    "/payment_receipts/{receiptId}": { "schema": { "$ref": "#/entities/PaymentReceipt" }, "description": "Uploaded receipt verification records." },
+    "/production_tasks/{taskId}": { "schema": { "$ref": "#/entities/ProductionTask" }, "description": "Internal production tasks (admin/team only)." },
+    "/agent_executions/{executionId}": { "schema": { "$ref": "#/entities/AgentExecution" }, "description": "AI agent execution logs (admin only)." },
+    "/team_assignments/{memberId}": { "schema": { "$ref": "#/entities/TeamAssignment" }, "description": "Human team roster (admin only, never exposed to clients)." },
+    "/deliverables/{deliverableId}": { "schema": { "$ref": "#/entities/Deliverable" }, "description": "Final deliverables released only after payment confirmation." },
+    "/previews/{previewId}": { "schema": { "$ref": "#/entities/Preview" }, "description": "Limited watermarked previews (max 2 per order)." },
+    "/deliveries/{deliveryId}": { "schema": { "$ref": "#/entities/Delivery" }, "description": "Final delivery attempt records." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Recipient-scoped notifications." },
+    "/email_logs/{logId}": { "schema": { "$ref": "#/entities/EmailLog" }, "description": "Email delivery logs (admin only)." },
+    "/business_expenses/{expenseId}": { "schema": { "$ref": "#/entities/BusinessExpense" }, "description": "Recorded costs and fees (admin only)." },
+    "/analytics_snapshots/{snapshotId}": { "schema": { "$ref": "#/entities/AnalyticsSnapshot" }, "description": "Business analytics snapshots (admin only)." },
+    "/system_settings/{settingId}": { "schema": { "$ref": "#/entities/SystemSetting" }, "description": "Public config doc ('public') and private agency settings." },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable privileged action logs (admin read, append only)." }
+  }
+}

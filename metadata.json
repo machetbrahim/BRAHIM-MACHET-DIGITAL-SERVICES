@@ -1,0 +1,6 @@
+{
+  "name": "BRAHIM MACHET DIGITAL SERVICES",
+  "description": "AI-powered international digital agency platform with client portal, founder-supervised production workflows, quotations, CCP and PayPal verification, watermarked previews, and real-time analytics.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
